@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="JsonEditor.Web/JsonEditor.Web.csproj" Id="30ecf7fd-d43f-44bf-b760-cb1bcffcd7ae" />
+  <Project Path="JsonEditorMvp/JsonEditorMvp.csproj" />
+</Solution>

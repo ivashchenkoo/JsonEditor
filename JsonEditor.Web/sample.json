@@ -1,0 +1,103 @@
+{
+  "company": "Tech Solutions Inc.",
+  "established": "2010-05-15T09:30:00Z",
+  "employees": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "email": "john.doe@techsolutions.com",
+      "department": "Engineering",
+      "position": "Senior Developer",
+      "salary": 95000,
+      "active": true,
+      "hireDate": "2018-03-15T08:00:00",
+      "lastLogin": "2024-01-20T14:35:22Z",
+      "skills": ["C#", "JavaScript", "SQL"],
+      "address": {
+        "street": "123 Main Street",
+        "city": "New York",
+        "state": "NY",
+        "zip": "10001"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Jane Smith",
+      "email": "jane.smith@techsolutions.com",
+      "department": "Engineering",
+      "position": "Lead Developer",
+      "salary": 110000,
+      "active": true,
+      "hireDate": "2016-07-22T09:30:00",
+      "lastLogin": "2024-01-21T10:15:45Z",
+      "skills": ["Python", "JavaScript", "Docker"],
+      "address": {
+        "street": "456 Oak Avenue",
+        "city": "San Francisco",
+        "state": "CA",
+        "zip": "94102"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Bob Johnson",
+      "email": "bob.johnson@techsolutions.com",
+      "department": "Marketing",
+      "position": "Marketing Manager",
+      "salary": 85000,
+      "active": true,
+      "hireDate": "2019-11-10T10:00:00",
+      "lastLogin": "2024-01-19T16:20:30Z",
+      "skills": ["SEO", "Content Marketing", "Analytics"],
+      "address": {
+        "street": "789 Pine Road",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60601"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Alice Williams",
+      "email": "alice.williams@techsolutions.com",
+      "department": "Engineering",
+      "position": "Junior Developer",
+      "salary": 70000,
+      "active": false,
+      "hireDate": "2021-02-01T09:00:00",
+      "lastLogin": "2023-12-15T11:45:00Z",
+      "skills": ["JavaScript", "React", "CSS"],
+      "address": {
+        "street": "321 Elm Street",
+        "city": "Austin",
+        "state": "TX",
+        "zip": "78701"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Charlie Brown",
+      "email": "charlie.brown@techsolutions.com",
+      "department": "Sales",
+      "position": "Sales Representative",
+      "salary": 65000,
+      "active": true,
+      "hireDate": "2020-09-14T08:30:00",
+      "lastLogin": "2024-01-21T09:00:15Z",
+      "skills": ["CRM", "Negotiation", "Presentation"],
+      "address": {
+        "street": "555 Maple Drive",
+        "city": "Seattle",
+        "state": "WA",
+        "zip": "98101"
+      }
+    }
+  ],
+  "settings": {
+    "timezone": "UTC",
+    "currency": "USD",
+    "language": "en-US",
+    "lastUpdated": "2024-01-21T12:00:00Z"
+  }
+}
+

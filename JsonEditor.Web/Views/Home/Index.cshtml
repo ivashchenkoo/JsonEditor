@@ -1,0 +1,71 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to JSON Editor</h1>
+    <p class="lead">A powerful web-based tool for editing JSON files with advanced tree manipulation features.</p>
+    
+    <div class="mt-5">
+        <a href="@Url.Action("Editor", "Home")" class="btn btn-primary btn-lg">
+            <i class="bi bi-pencil-square"></i> Open JSON Editor
+        </a>
+    </div>
+
+    <div class="mt-5">
+        <h3>Features</h3>
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-upload"></i> Upload & Edit</h5>
+                        <p class="card-text">Upload JSON files and edit them in an interactive tree structure.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-check-square"></i> Enable/Disable Nodes</h5>
+                        <p class="card-text">Use checkboxes to enable or disable nodes. Disabled nodes are excluded from the output.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-arrow-repeat"></i> Replace Values</h5>
+                        <p class="card-text">Search and replace field values across the entire JSON structure.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-shift"></i> Shift+Click</h5>
+                        <p class="card-text">Toggle a field across all objects in an array at once.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-command"></i> Ctrl+Click</h5>
+                        <p class="card-text">Collapse parent nodes and lift children to a higher level.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-download"></i> Save</h5>
+                        <p class="card-text">Download your modified JSON with all changes applied.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

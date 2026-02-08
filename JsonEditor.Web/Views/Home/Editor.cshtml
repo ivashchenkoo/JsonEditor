@@ -1,0 +1,828 @@
+@{
+    ViewData["Title"] = "JSON Editor";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-3">
+        <div class="col-12">
+            <h2>JSON Editor</h2>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    <i class="bi bi-upload"></i> Upload JSON
+                </button>
+                <button type="button" class="btn btn-primary" onclick="toggleJsonInput()">
+                    <i class="bi bi-code-square"></i> Paste JSON
+                </button>
+                <button type="button" class="btn btn-success" onclick="saveJson()">
+                    <i class="bi bi-download"></i> Save JSON
+                </button>
+                <button type="button" class="btn btn-info" onclick="expandAll()">
+                    <i class="bi bi-arrows-expand"></i> Expand All
+                </button>
+                <button type="button" class="btn btn-info" onclick="collapseAll()">
+                    <i class="bi bi-arrows-collapse"></i> Collapse All
+                </button>
+            </div>
+            <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="handleFileUpload(event)">
+        </div>
+    </div>
+
+    <div class="row mb-3" id="jsonInputContainer" style="display: none;">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6>Paste JSON Here</h6>
+                </div>
+                <div class="card-body">
+                    <textarea id="jsonTextInput" class="form-control" rows="8" placeholder="Paste your JSON here..."></textarea>
+                    <button type="button" class="btn btn-primary mt-2" onclick="parseJsonText()">
+                        <i class="bi bi-check-circle"></i> Parse JSON
+                    </button>
+                    <button type="button" class="btn btn-secondary mt-2" onclick="toggleJsonInput()">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>JSON Tree</h5>
+                    <small class="text-muted">
+                        • Click checkbox to enable/disable node<br>
+                        • Click value to edit inline<br>
+                        • Shift+Click to toggle field across all array objects<br>
+                        • Ctrl+Click to collapse parent and lift children
+                    </small>
+                </div>
+                <div class="card-body" style="max-height: 70vh; overflow-y: auto;">
+                    <div id="jsonTree"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Replace Field Values</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="fieldName" class="form-label">Field Name</label>
+                        <input type="text" class="form-control" id="fieldName" placeholder="Enter field name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="keyword" class="form-label">Keyword (case-insensitive)</label>
+                        <input type="text" class="form-control" id="keyword" placeholder="Enter keyword to find">
+                    </div>
+                    <div class="mb-3">
+                        <label for="replacement" class="form-label">Replacement Value</label>
+                        <input type="text" class="form-control" id="replacement" placeholder="Enter replacement value">
+                    </div>
+                    <button type="button" class="btn btn-warning w-100" onclick="replaceFieldValues()">
+                        <i class="bi bi-arrow-repeat"></i> Replace
+                    </button>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Filter Array Items</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="filterFieldName" class="form-label">Field Name</label>
+                        <input type="text" class="form-control" id="filterFieldName" placeholder="e.g., department">
+                    </div>
+                    <div class="mb-3">
+                        <label for="filterOperator" class="form-label">Operator</label>
+                        <select class="form-select" id="filterOperator" onchange="toggleFilterValueInput()">
+                            <option value="equals">Equals</option>
+                            <option value="notequals">Not Equals</option>
+                            <option value="contains">Contains</option>
+                            <option value="greater">Greater Than</option>
+                            <option value="less">Less Than</option>
+                            <option value="isempty">Is Empty</option>
+                            <option value="isnotempty">Is Not Empty</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="filterValueContainer">
+                        <label for="filterValue" class="form-label">Value</label>
+                        <input type="text" class="form-control" id="filterValue" placeholder="e.g., Engineering">
+                    </div>
+                    <button type="button" class="btn btn-danger w-100" onclick="filterArrayItems()">
+                        <i class="bi bi-funnel"></i> Filter (Disable Non-Matching)
+                    </button>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Remove Time from DateTime</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="dateTimeFieldName" class="form-label">Field Name</label>
+                        <input type="text" class="form-control" id="dateTimeFieldName" placeholder="e.g., hireDate, createdAt">
+                    </div>
+                    <button type="button" class="btn btn-primary w-100" onclick="removeTimeFromDateTime()">
+                        <i class="bi bi-calendar-date"></i> Remove Time
+                    </button>
+                    <small class="text-muted mt-2 d-block">Converts datetime to date only (YYYY-MM-DD format)</small>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Column Values</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="columnFieldName" class="form-label">Field Name</label>
+                        <input type="text" class="form-control" id="columnFieldName" placeholder="e.g., email">
+                    </div>
+                    <button type="button" class="btn btn-info w-100 mb-2" onclick="showColumnValues()">
+                        <i class="bi bi-list-ul"></i> Show All Values
+                    </button>
+                    <div id="columnValuesResult" class="mt-2" style="display: none;">
+                        <h6>Results:</h6>
+                        <div class="alert alert-info p-2" style="max-height: 200px; overflow-y: auto; font-size: 12px;">
+                            <div id="columnValuesList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>JSON Preview</h5>
+                </div>
+                <div class="card-body">
+                    <pre id="jsonPreview" style="max-height: 300px; overflow: auto; font-size: 12px;"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .json-node {
+        margin-left: 20px;
+        font-family: 'Courier New', monospace;
+    }
+
+    .json-node-root {
+        margin-left: 0;
+    }
+
+    .json-node-item {
+        padding: 2px 0;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .json-node-item:hover {
+        background-color: #f0f0f0;
+    }
+
+    .json-node-checkbox {
+        cursor: pointer;
+    }
+
+    .json-node-name {
+        font-weight: bold;
+        color: #a31515;
+    }
+
+    .json-node-value {
+        color: #0451a5;
+    }
+
+    .json-node-value-input {
+        border: 1px solid #ccc;
+        padding: 2px 5px;
+        font-family: 'Courier New', monospace;
+        color: #0451a5;
+        background-color: #f9f9f9;
+        min-width: 200px;
+    }
+
+    .json-node-value-input:focus {
+        outline: 2px solid #0078d4;
+        background-color: white;
+    }
+
+    .json-node-toggle {
+        cursor: pointer;
+        margin-right: 5px;
+        display: inline-block;
+        width: 15px;
+        color: #666;
+    }
+
+    .json-node-disabled {
+        opacity: 0.5;
+        text-decoration: line-through;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        let rootNode = null;
+        let nodeIdCounter = 0;
+
+        // Handle file upload
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/api/JsonEditor/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert('Error: ' + (error.error || 'Failed to parse JSON'));
+                    return;
+                }
+
+                rootNode = await response.json();
+                assignNodeIds(rootNode);
+                renderTree();
+                updatePreview();
+            } catch (error) {
+                alert('Error uploading file: ' + error.message);
+            }
+
+            event.target.value = '';
+        }
+
+        // Assign unique IDs to nodes for DOM tracking
+        function assignNodeIds(node) {
+            node.id = nodeIdCounter++;
+            node.collapsed = false;
+            if (node.children) {
+                node.children.forEach(child => assignNodeIds(child));
+            }
+        }
+
+        // Render the tree
+        function renderTree() {
+            const treeContainer = document.getElementById('jsonTree');
+            if (!rootNode) {
+                treeContainer.innerHTML = '<p class="text-muted">No JSON loaded. Upload a file to begin.</p>';
+                return;
+            }
+
+            treeContainer.innerHTML = renderNode(rootNode, true);
+        }
+
+        // Render a single node
+        function renderNode(node, isRoot = false) {
+            const hasChildren = node.children && node.children.length > 0;
+            const toggleIcon = hasChildren 
+                ? (node.collapsed ? '▸' : '▾') 
+                : '&nbsp;';
+
+            let html = `<div class="json-node ${isRoot ? 'json-node-root' : ''}" data-node-id="${node.id}">`;
+            html += `<div class="json-node-item ${!node.isEnabled ? 'json-node-disabled' : ''}">`;
+            
+            if (hasChildren) {
+                html += `<span class="json-node-toggle" onclick="toggleNode(${node.id})">${toggleIcon}</span>`;
+            } else {
+                html += `<span class="json-node-toggle">&nbsp;&nbsp;</span>`;
+            }
+
+            html += `<input type="checkbox" class="json-node-checkbox" ${node.isEnabled ? 'checked' : ''} 
+                     onclick="handleCheckboxClick(event, ${node.id})">`;
+            html += `<span class="json-node-name">${escapeHtml(node.name)}</span>`;
+            html += `<span>: </span>`;
+            
+            // Make value editable for leaf nodes
+            if (node.nodeType === 'value') {
+                html += `<input type="text" class="json-node-value-input" value="${escapeHtml(node.displayValue)}" 
+                         onchange="updateNodeValue(${node.id}, this.value)" 
+                         onclick="event.stopPropagation()" />`;
+            } else {
+                html += `<span class="json-node-value">${escapeHtml(node.displayValue)}</span>`;
+            }
+            
+            html += `</div>`;
+
+            if (hasChildren && !node.collapsed) {
+                node.children.forEach(child => {
+                    html += renderNode(child);
+                });
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        // Toggle node expansion
+        function toggleNode(nodeId) {
+            const node = findNodeById(rootNode, nodeId);
+            if (node) {
+                node.collapsed = !node.collapsed;
+                renderTree();
+            }
+        }
+
+        // Handle checkbox clicks
+        function handleCheckboxClick(event, nodeId) {
+            event.stopPropagation();
+            const node = findNodeById(rootNode, nodeId);
+            if (!node) return;
+
+            // Shift+Click: Toggle all same-name fields in array
+            if (event.shiftKey) {
+                handleShiftClick(node);
+            }
+            // Ctrl+Click: Collapse parent and lift children
+            else if (event.ctrlKey) {
+                handleCtrlClick(node);
+            }
+            // Regular click: Toggle this node
+            else {
+                node.isEnabled = !node.isEnabled;
+            }
+
+            renderTree();
+            updatePreview();
+        }
+
+        // Shift+Click: Toggle all same-name fields in array objects
+        function handleShiftClick(node) {
+            const parent = findParentNode(rootNode, node);
+            if (!parent) return;
+
+            const grandParent = findParentNode(rootNode, parent);
+            if (!grandParent || grandParent.nodeType !== 'array') return;
+
+            const newState = !node.isEnabled;
+            grandParent.children.forEach(arrayItem => {
+                if (arrayItem.nodeType === 'object') {
+                    const matchingField = arrayItem.children.find(c => c.name === node.name);
+                    if (matchingField) {
+                        matchingField.isEnabled = newState;
+                    }
+                }
+            });
+        }
+
+        // Ctrl+Click: Collapse parent and lift children
+        function handleCtrlClick(node) {
+            const parent = findParentNode(rootNode, node);
+            if (!parent) return;
+
+            if (!node.collapseParent) {
+                node.collapseParent = true;
+                // Note: Lifting is handled during JSON building
+            } else {
+                node.collapseParent = false;
+            }
+        }
+
+        // Find node by ID
+        function findNodeById(node, id) {
+            if (node.id === id) return node;
+            if (node.children) {
+                for (let child of node.children) {
+                    const found = findNodeById(child, id);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        // Find parent of a node
+        function findParentNode(root, target, parent = null) {
+            if (root === target) return parent;
+            if (root.children) {
+                for (let child of root.children) {
+                    const found = findParentNode(child, target, root);
+                    if (found !== null) return found;
+                }
+            }
+            return null;
+        }
+
+        // Replace field values
+        function replaceFieldValues() {
+            const fieldName = document.getElementById('fieldName').value.trim();
+            const keyword = document.getElementById('keyword').value.trim();
+            const replacement = document.getElementById('replacement').value;
+
+            if (!fieldName || !keyword) {
+                alert('Field name and keyword are required.');
+                return;
+            }
+
+            if (!rootNode) {
+                alert('No JSON loaded.');
+                return;
+            }
+
+            replaceInNode(rootNode, fieldName, keyword, replacement);
+            renderTree();
+            updatePreview();
+        }
+
+        // Update node value (inline editing)
+        function updateNodeValue(nodeId, newValue) {
+            const node = findNodeById(rootNode, nodeId);
+            if (node && node.nodeType === 'value') {
+                node.displayValue = newValue;
+                updatePreview();
+            }
+        }
+
+        // Filter array items based on conditions
+        function filterArrayItems() {
+            const fieldName = document.getElementById('filterFieldName').value.trim();
+            const operator = document.getElementById('filterOperator').value;
+            const filterValue = document.getElementById('filterValue').value.trim();
+
+            if (!fieldName) {
+                alert('Field name is required.');
+                return;
+            }
+
+            // Value is not required for IsEmpty and IsNotEmpty operators
+            if (!filterValue && operator !== 'isempty' && operator !== 'isnotempty') {
+                alert('Field name and value are required.');
+                return;
+            }
+
+            if (!rootNode) {
+                alert('No JSON loaded.');
+                return;
+            }
+
+            let count = filterArrays(rootNode, fieldName, operator, filterValue);
+            alert(`Filtered ${count} array items. Non-matching items have been disabled.`);
+            renderTree();
+            updatePreview();
+        }
+
+        // Toggle filter value input visibility based on operator
+        function toggleFilterValueInput() {
+            const operator = document.getElementById('filterOperator').value;
+            const valueContainer = document.getElementById('filterValueContainer');
+            
+            if (operator === 'isempty' || operator === 'isnotempty') {
+                valueContainer.style.display = 'none';
+            } else {
+                valueContainer.style.display = 'block';
+            }
+        }
+
+        // Recursively filter arrays
+        function filterArrays(node, fieldName, operator, filterValue) {
+            let disabledCount = 0;
+
+            if (node.nodeType === 'array' && node.children) {
+                // Check if array items are objects with the specified field
+                node.children.forEach(arrayItem => {
+                    if (arrayItem.nodeType === 'object') {
+                        const field = arrayItem.children.find(c => 
+                            c.name.toLowerCase() === fieldName.toLowerCase()
+                        );
+                        
+                        if (field && field.nodeType === 'value') {
+                            const matches = evaluateCondition(field.displayValue, operator, filterValue);
+                            if (!matches) {
+                                arrayItem.isEnabled = false;
+                                disabledCount++;
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Recurse into children
+            if (node.children) {
+                node.children.forEach(child => {
+                    disabledCount += filterArrays(child, fieldName, operator, filterValue);
+                });
+            }
+
+            return disabledCount;
+        }
+
+        // Evaluate filter condition
+        function evaluateCondition(value, operator, filterValue) {
+            const valueStr = value.toString();
+            const valueLower = valueStr.toLowerCase();
+            const filterLower = filterValue ? filterValue.toLowerCase() : '';
+
+            switch (operator) {
+                case 'equals':
+                    return valueLower === filterLower;
+                case 'notequals':
+                    return valueLower !== filterLower;
+                case 'contains':
+                    return valueLower.indexOf(filterLower) >= 0;
+                case 'greater':
+                    const numValue = parseFloat(value);
+                    const numFilter = parseFloat(filterValue);
+                    return !isNaN(numValue) && !isNaN(numFilter) && numValue > numFilter;
+                case 'less':
+                    const numValue2 = parseFloat(value);
+                    const numFilter2 = parseFloat(filterValue);
+                    return !isNaN(numValue2) && !isNaN(numFilter2) && numValue2 < numFilter2;
+                case 'isempty':
+                    return valueStr === '' || valueStr === 'null' || valueStr === 'undefined';
+                case 'isnotempty':
+                    return valueStr !== '' && valueStr !== 'null' && valueStr !== 'undefined';
+                default:
+                    return false;
+            }
+        }
+
+        // Show all values for a specific column/field
+        async function showColumnValues() {
+            const fieldName = document.getElementById('columnFieldName').value.trim();
+
+            if (!fieldName) {
+                alert('Field name is required.');
+                return;
+            }
+
+            if (!rootNode) {
+                alert('No JSON loaded.');
+                return;
+            }
+
+            // Collect all values for the field
+            const values = [];
+            collectColumnValues(rootNode, fieldName, values);
+
+            // Get unique values and sort them
+            const uniqueValues = [...new Set(values)].sort();
+
+            // Display results
+            const resultDiv = document.getElementById('columnValuesResult');
+            const listDiv = document.getElementById('columnValuesList');
+
+            if (uniqueValues.length === 0) {
+                listDiv.innerHTML = `<em>No values found for field "${escapeHtml(fieldName)}"</em>`;
+            } else {
+                let html = `<strong>Field:</strong> ${escapeHtml(fieldName)}<br>`;
+                html += `<strong>Total occurrences:</strong> ${values.length}<br>`;
+                html += `<strong>Unique values:</strong> ${uniqueValues.length}<br><br>`;
+                html += '<ul class="mb-0" style="padding-left: 20px;">';
+                uniqueValues.forEach(value => {
+                    const count = values.filter(v => v === value).length;
+                    html += `<li><code>${escapeHtml(value)}</code> (${count}x)</li>`;
+                });
+                html += '</ul>';
+                listDiv.innerHTML = html;
+            }
+
+            resultDiv.style.display = 'block';
+        }
+
+        // Collect all values for a specific field name
+        function collectColumnValues(node, fieldName, values) {
+            if (node.name.toLowerCase() === fieldName.toLowerCase()) {
+                if (node.nodeType === 'value' && node.displayValue) {
+                    values.push(node.displayValue);
+                }
+            }
+
+            if (node.children) {
+                node.children.forEach(child => {
+                    collectColumnValues(child, fieldName, values);
+                });
+            }
+        }
+
+        // Remove time from datetime fields
+        function removeTimeFromDateTime() {
+            const fieldName = document.getElementById('dateTimeFieldName').value.trim();
+
+            if (!fieldName) {
+                alert('Field name is required.');
+                return;
+            }
+
+            if (!rootNode) {
+                alert('No JSON loaded.');
+                return;
+            }
+
+            let count = removeTimeFromDateTimeInNode(rootNode, fieldName);
+            alert(`Processed ${count} datetime field(s). Time portion removed.`);
+            renderTree();
+            updatePreview();
+        }
+
+        // Recursively process datetime fields
+        function removeTimeFromDateTimeInNode(node, fieldName) {
+            let count = 0;
+
+            if (node.name.toLowerCase() === fieldName.toLowerCase()) {
+                if (node.nodeType === 'value' && node.displayValue) {
+                    const dateOnly = extractDateOnly(node.displayValue);
+                    if (dateOnly !== null) {
+                        node.displayValue = dateOnly;
+                        count++;
+                    }
+                }
+            }
+
+            if (node.children) {
+                node.children.forEach(child => {
+                    count += removeTimeFromDateTimeInNode(child, fieldName);
+                });
+            }
+
+            return count;
+        }
+
+        // Extract date only from datetime string
+        function extractDateOnly(value) {
+            try {
+                // Try to parse as date
+                const date = new Date(value);
+                
+                // Check if valid date
+                if (isNaN(date.getTime())) {
+                    return null;
+                }
+
+                // Format as YYYY-MM-DD
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                
+                return `${year}-${month}-${day}`;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        // Recursively replace values
+        function replaceInNode(node, fieldName, keyword, replacement) {
+            if (node.name.toLowerCase() === fieldName.toLowerCase()) {
+                if (node.nodeType === 'value' && typeof node.displayValue === 'string') {
+                    if (node.displayValue.toLowerCase().indexOf(keyword.toLowerCase()) >= 0) {
+                        node.displayValue = replacement;
+                    }
+                }
+            }
+
+            if (node.children) {
+                node.children.forEach(child => replaceInNode(child, fieldName, keyword, replacement));
+            }
+        }
+
+        // Update JSON preview
+        async function updatePreview() {
+            if (!rootNode) return;
+
+            try {
+                const response = await fetch('/api/JsonEditor/build', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rootNode)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    document.getElementById('jsonPreview').textContent = result.json;
+                }
+            } catch (error) {
+                console.error('Error updating preview:', error);
+            }
+        }
+
+        // Save JSON
+        async function saveJson() {
+            if (!rootNode) {
+                alert('No JSON to save.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/JsonEditor/build', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rootNode)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert('Error: ' + (error.error || 'Failed to build JSON'));
+                    return;
+                }
+
+                const result = await response.json();
+                
+                // Download the file
+                const blob = new Blob([result.json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'modified.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Error saving JSON: ' + error.message);
+            }
+        }
+
+        // Expand all nodes
+        function expandAll() {
+            if (!rootNode) return;
+            setAllCollapsed(rootNode, false);
+            renderTree();
+        }
+
+        // Collapse all nodes
+        function collapseAll() {
+            if (!rootNode) return;
+            setAllCollapsed(rootNode, true);
+            renderTree();
+        }
+
+        // Set collapsed state for all nodes
+        function setAllCollapsed(node, collapsed) {
+            node.collapsed = collapsed;
+            if (node.children) {
+                node.children.forEach(child => setAllCollapsed(child, collapsed));
+            }
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTree();
+        });
+
+        // Toggle JSON input textarea
+        function toggleJsonInput() {
+            const container = document.getElementById('jsonInputContainer');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Parse JSON from textarea
+        async function parseJsonText() {
+            const jsonText = document.getElementById('jsonTextInput').value.trim();
+            if (!jsonText) {
+                alert('Please enter JSON text.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/JsonEditor/parse', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(jsonText)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert('Error: ' + (error.error || 'Failed to parse JSON'));
+                    return;
+                }
+
+                rootNode = await response.json();
+                assignNodeIds(rootNode);
+                renderTree();
+                updatePreview();
+                toggleJsonInput();
+                document.getElementById('jsonTextInput').value = '';
+            } catch (error) {
+                alert('Error parsing JSON: ' + error.message);
+            }
+        }
+    </script>
+}
